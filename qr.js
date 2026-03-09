@@ -63,12 +63,13 @@ router.get("/dashboard", async (req,res)=>{
 });
 
 /* DELETE QR */
-router.get("/delete/:id", async (req,res)=>{
+router.post("/delete/:id", async (req,res)=>{
 
  await QRModel.findByIdAndDelete(req.params.id);
 
  res.redirect("/api/qr/dashboard");
 
 });
+
 
 module.exports = router;

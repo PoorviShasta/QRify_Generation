@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Signup - QRify</title>
+<style>
+  /* Consistent color palette with your Dashboard and Login pages */
+  :root {
+    --primary-color: #4361ee;
+    --primary-hover: #3f37c9;
+    --bg-color: #f8f9fa;
+    --card-bg: #ffffff;
+    --text-color: #2b2d42;
+    --border-color: #dee2e6;
+  }
+
+  /* Centers the signup card vertically and horizontally */
+  body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  /* The main container */
+  .auth-card {
+    background: var(--card-bg);
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+  }
+
+  h1 {
+    margin-top: 0;
+    color: var(--primary-color);
+    margin-bottom: 30px;
+    font-size: 2rem;
+  }
+
+  /* Flexbox makes stacking the inputs natural */
+  form {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+  }
+
+  label {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #495057;
+  }
+
+  input {
+    padding: 12px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 1rem;
+    margin-bottom: 24px;
+    transition: all 0.2s ease;
+    background-color: #fff;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+  }
+
+  button {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    margin-bottom: 24px;
+  }
+
+  button:hover {
+    background-color: var(--primary-hover);
+  }
+
+  button:active {
+    transform: scale(0.98);
+  }
+
+  /* Bottom link styling */
+  .login-link {
+    color: #6c757d;
+    font-size: 0.95rem;
+  }
+
+  .login-link a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s ease;
+  }
+
+  .login-link a:hover {
+    color: var(--primary-hover);
+    text-decoration: underline;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="auth-card">
+  <h1>Create Account</h1>
+
+  <form action="/api/auth/signup" method="POST">
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" placeholder="name@example.com" required>
+
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" placeholder="Create a strong password" required>
+
+    <button type="submit">Signup</button>
+  </form>
+
+  <div class="login-link">
+    Already have an account? <a href="/login">Login</a>
+  </div>
+</div>
+
+</body>
+</html>

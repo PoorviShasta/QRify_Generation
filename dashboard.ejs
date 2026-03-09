@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>QRify Dashboard</title>
+
+<%
+const errorMessage = typeof error !== "undefined" ? error : null;
+const generatedQR = typeof qrImage !== "undefined" ? qrImage : null;
+const savedQrs = typeof qrs !== "undefined" ? qrs : [];
+%>
+
+<style>
+:root {
+  --primary-color: #4361ee;
+  --primary-hover: #3f37c9;
+  --danger-color: #ef233c;
+  --danger-hover: #d90429;
+  --bg-color: #f8f9fa;
+  --card-bg: #ffffff;
+  --text-color: #2b2d42;
+  --border-color: #dee2e6;
+}
+
+body { 
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  max-width: 1000px; 
+  margin: 40px auto; 
+  padding: 0 20px;
+  line-height: 1.6;
+}
+
+h1 { 
+  text-align: center; 
+  margin-bottom: 30px; 
+  font-size: 2.5rem; 
+  color: var(--primary-color);
+}
+
+h2 { 
+  border-bottom: 2px solid var(--border-color); 
+  padding-bottom: 8px; 
+  margin-top: 40px; 
+}
+
+form {
+  background: var(--card-bg);
+  padding: 25px 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  margin-bottom: 30px;
+}
+
+.row { margin-bottom: 18px; }
+.hidden { display: none !important; }
+.inline { display: inline; margin: 0; }
+
+label { 
+  display: inline-block; 
+  min-width: 140px; 
+  font-weight: 600;
+}
+
+input, select { 
+  min-width: 260px; 
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+button {
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+button:hover { 
+  background-color: var(--primary-hover); 
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.card { 
+  background: var(--card-bg);
+  border: 1px solid var(--border-color); 
+  padding: 20px; 
+  border-radius: 12px; 
+  text-align: center;
+}
+
+.card img {
+  margin: 20px 0;
+  border-radius: 8px;
+}
+
+.actions { 
+  display: flex; 
+  gap: 10px; 
+  justify-content: center;
+}
+
+.actions form button {
+  background-color: var(--danger-color);
+}
+
+.actions form button:hover {
+  background-color: var(--danger-hover);
+}
+</style>
+</head>
+
+<body>
+
+<h1>QRify Dashboard</h1>
+
+<h2>Generate QR</h2>
+
+<form action="/api/qr/generate" method="POST">
+
+<div class="row">
+<label for="qrType">Type</label>
+<select id="qrType" name="type" required>
+<option value="url">URL</option>
+<option value="text">Text</option>
+<option value="email">Email</option>
+<option value="phone">Phone</option>
+<option value="wifi">WiFi</option>
+<option value="contact">Contact Card</option>
+</select>
+</div>
+
+<div id="textGroup" class="row">
+<label>URL / Text</label>
+<input id="textInput" type="text" name="text" placeholder="Enter URL"/>
+</div>
+
+<div id="emailGroup" class="row hidden">
+<label>Email</label>
+<input id="emailInput" type="email" name="email"/>
+</div>
+
+<div id="phoneGroup" class="row hidden">
+<label>Phone</label>
+<input id="phoneInput" type="text" name="phone"/>
+</div>
+
+<div id="wifiGroup" class="row hidden">
+<label>WiFi SSID</label>
+<input id="ssidInput" type="text" name="ssid"/>
+
+<label>Security</label>
+<select id="wifiSecurityInput" name="wifiSecurity">
+<option value="WPA">WPA/WPA2</option>
+<option value="WEP">WEP</option>
+<option value="NOPASS">No Password</option>
+</select>
+
+<label>Password</label>
+<input id="wifiPasswordInput" type="text" name="password"/>
+</div>
+
+<div id="contactGroup" class="row hidden">
+<label>Name</label>
+<input id="contactNameInput" type="text" name="contactName"/>
+
+<label>Phone</label>
+<input type="text" name="contactPhone"/>
+
+<label>Email</label>
+<input type="email" name="contactEmail"/>
+</div>
+
+<button type="submit">Generate QR</button>
+
+</form>
+
+<hr>
+
+<% if(errorMessage){ %>
+<p style="color:var(--danger-color);background:#ffe3e3;padding:10px;border-radius:6px;">
+<strong>Error:</strong> <%= errorMessage %>
+</p>
+<% } %>
+
+<% if(generatedQR){ %>
+
+<h2>Generated QR</h2>
+
+<img src="<%= generatedQR %>" width="200"/>
+
+<br><br>
+
+<a href="<%= generatedQR %>" download="qrcode.png">
+<button>Download Generated QR</button>
+</a>
+
+<hr>
+
+<% } %>
+
+<h2>Saved QR Codes</h2>
+
+<% if(savedQrs.length === 0){ %>
+<p>No QR codes generated yet.</p>
+<% } %>
+
+<div class="dashboard-grid">
+
+<% savedQrs.forEach(function(qr){ %>
+
+<% const encodedData = encodeURIComponent(qr.text); %>
+
+<div class="card">
+
+<p><strong>Type:</strong> <%= qr.type %></p>
+
+<p><strong>Text:</strong> <%= qr.text %></p>
+
+<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=<%= encodedData %>">
+
+<div class="actions">
+
+<a href="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=<%= encodedData %>" download>
+<button type="button">Download</button>
+</a>
+
+<form class="inline" action="/api/qr/delete/<%= qr._id %>" method="POST">
+<button type="submit">Delete</button>
+</form>
+
+</div>
+
+</div>
+
+<% }) %>
+
+</div>
+
+<script>
+const qrTypeSelect = document.getElementById("qrType");
+const textGroup = document.getElementById("textGroup");
+const emailGroup = document.getElementById("emailGroup");
+const phoneGroup = document.getElementById("phoneGroup");
+const wifiGroup = document.getElementById("wifiGroup");
+const contactGroup = document.getElementById("contactGroup");
+
+function hideAll(){
+textGroup.classList.add("hidden");
+emailGroup.classList.add("hidden");
+phoneGroup.classList.add("hidden");
+wifiGroup.classList.add("hidden");
+contactGroup.classList.add("hidden");
+}
+
+function toggleFields(){
+const type = qrTypeSelect.value;
+
+hideAll();
+
+if(type==="url" || type==="text") textGroup.classList.remove("hidden");
+if(type==="email") emailGroup.classList.remove("hidden");
+if(type==="phone") phoneGroup.classList.remove("hidden");
+if(type==="wifi") wifiGroup.classList.remove("hidden");
+if(type==="contact") contactGroup.classList.remove("hidden");
+}
+
+qrTypeSelect.addEventListener("change",toggleFields);
+toggleFields();
+</script>
+
+</body>
+</html>
